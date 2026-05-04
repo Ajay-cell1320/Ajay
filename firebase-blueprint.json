@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "Note": {
+      "title": "Study Material Note",
+      "description": "Metadata for a downloadable study material file.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The title of the note." },
+        "description": { "type": "string", "description": "Short description of contents." },
+        "category": { "type": "string", "description": "e.g., B.Ed, UGC NET" },
+        "downloadUrl": { "type": "string", "format": "uri" },
+        "downloadsCount": { "type": "integer" },
+        "rating": { "type": "number" },
+        "access": { "type": "string", "enum": ["free", "premium"] },
+        "authorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "fileSize": { "type": "integer" }
+      },
+      "required": ["title", "category", "downloadUrl", "authorId", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private profile information for a user.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "premiumUntil": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/notes/{noteId}": {
+      "schema": "Note",
+      "description": "Public list of all available study materials."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private user profiles and settings."
+    }
+  }
+}

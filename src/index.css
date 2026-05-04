@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #3b82f6;
+  --color-secondary: #8b5cf6;
+  --color-accent: #f472b6;
+  --color-glass: rgba(255, 255, 255, 0.7);
+  --color-glass-dark: rgba(15, 23, 42, 0.7);
+  
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", var(--font-sans);
+}
+
+@layer base {
+  body {
+    @apply bg-[#f4f7fe] text-slate-900 transition-colors duration-300 relative min-h-screen overflow-x-hidden;
+  }
+  
+  .dark body {
+    @apply bg-slate-950 text-slate-100;
+  }
+
+  .bg-mesh {
+    @apply fixed inset-0 -z-10 pointer-events-none;
+    background: radial-gradient(at 0% 0%, #e0e7ff 0px, transparent 50%),
+                radial-gradient(at 100% 0%, #f5f3ff 0px, transparent 50%),
+                radial-gradient(at 50% 100%, #eff6ff 0px, transparent 50%);
+  }
+}
+
+@layer components {
+  .glass {
+    @apply backdrop-blur-[12px] bg-white/70 border border-white/50 shadow-[0_8px_32px_rgba(31,38,135,0.07)] rounded-2xl transition-all duration-300;
+  }
+  
+  .dark .glass {
+    @apply backdrop-blur-[12px] bg-slate-900/60 border border-slate-700/30 shadow-2xl;
+  }
+  
+  .btn-primary {
+    @apply px-6 py-3 rounded-xl font-bold text-white bg-gradient-to-br from-[#3b82f6] to-[#8b5cf6] hover:shadow-lg hover:opacity-90 transition-all active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-3 rounded-xl font-bold text-[#3b82f6] bg-white border border-[#e2e8f0] hover:bg-slate-50 transition-all active:scale-95;
+  }
+  
+  .gradient-txt {
+    @apply bg-gradient-to-br from-[#3b82f6] to-[#8b5cf6] bg-clip-text text-transparent;
+  }
+  
+  .card-hover {
+    @apply hover:translate-y-[-6px] hover:shadow-[0_12px_40px_rgba(0,0,0,0.08)] transition-all duration-300;
+  }
+}

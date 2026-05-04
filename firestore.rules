@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Validation Logic
+    function isValidNote(data) {
+      return data.keys().hasAll(['title', 'category', 'downloadUrl', 'authorId', 'createdAt']) &&
+             data.keys().size() <= 12 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.category is string && data.category.size() <= 50 &&
+             data.downloadUrl is string && data.downloadUrl.size() <= 1000 &&
+             data.authorId == request.auth.uid &&
+             data.createdAt == request.time;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'role']) &&
+             data.email == request.auth.token.email &&
+             data.role in ['user', 'admin'];
+    }
+
+    // Notes Collection
+    match /notes/{noteId} {
+      allow read: if true; // Publicly readable
+      allow create: if isSignedIn() && isValidId(noteId) && isValidNote(incoming()) && (isAdmin() || request.auth.token.email == "ajay.kumar1372002@gmail.com");
+      allow update: if (isAdmin() || isOwner(existing().authorId)) && isValidNote(incoming()) && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'downloadsCount', 'rating']);
+      allow delete: if isAdmin() || isOwner(existing().authorId);
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'premiumUntil']);
+      allow delete: if isAdmin();
+    }
+  }
+}
